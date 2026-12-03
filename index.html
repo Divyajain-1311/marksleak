@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MarksLeak</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Hind:wght@400;500;600&family=Kalam:wght@700&display=swap">
+<style>
+/* VOICE everyday study tool, honest and warm, like a senior who has seen a hundred mock papers
+   IDEA a student's error-log notebook: blue ballpoint for what you scored, red correction pen for what leaked
+   PICTURE a lab measuring cylinder filled to the score, leaked marks stacked above it as hatched bands, red-pen notes beside
+   COLOUR white paper, ballpoint blue strip and liquid, correction red for habit leaks, highlighter amber for strategy, pencil grey for study
+   TYPE Baloo 2 for titles and numbers, Hind for text, Kalam for handwritten notes
+   LAYOUT laptop: sticky blue strip, cylinder left, finding and leak rows right; phone: title, cylinder, rows */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1129);--ink:light-dark(#151a38,#e9ebff);--mut:light-dark(#545b7a,#a9aecd);--rule:light-dark(#e0e4f1,#262d55);--soft:light-dark(#f2f4fb,#141938);--glass:light-dark(#f7f8fd,#161c40);--blue:light-dark(#1f3fbf,#8a9dff);--onblue:light-dark(#ffffff,#0b0e24);--strip:light-dark(#1f3fbf,#1a2578);--red:light-dark(#d62839,#ff6b75);--amb:light-dark(#f2a20c,#ffb340);--ambink:light-dark(#975800,#ffc46b);--grey:light-dark(#9ba1b9,#69708f);--greyink:light-dark(#5a607b,#b5bad3);--margin:light-dark(#f2a7ae,#7d3040)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:110px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Hind,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Baloo 2",Hind,sans-serif;font-weight:800;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.2vw,48px);line-height:1.05;margin:6px 0 14px}
+h2{font-size:27px;line-height:1.1;margin-bottom:6px}
+p{margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.soft{background:var(--soft)}
+.sub{color:var(--mut);margin-bottom:18px;max-width:62ch}
+.strip{position:sticky;top:0;z-index:20;background:var(--strip);color:#fff}
+.strip .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding:10px max(5vw,16px)}
+.mark{font:800 25px/1 "Baloo 2",sans-serif;letter-spacing:-.01em;white-space:nowrap}
+.mark span{color:#ffb6bc}
+.live{flex:1;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;align-items:baseline}
+.live b{font:800 21px/1 "Baloo 2",sans-serif;margin-right:4px}
+.live i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.ctl{display:flex;gap:8px;margin-left:auto}
+.ctl select{width:auto;max-width:210px;background:#fff;color:#151a38;border:0}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;font:600 16px Hind,sans-serif;cursor:pointer;border:1.5px solid transparent;white-space:nowrap}
+.btn.wh{background:#fff;color:#1f3fbf}
+.btn.pri{background:var(--blue);color:var(--onblue)}
+.btn.gh{background:transparent;border-color:var(--rule);color:var(--ink)}
+.btn.gh:hover{border-color:var(--mut)}
+.btn.dz{color:var(--red)}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"fig head" "fig rows";column-gap:clamp(20px,4vw,56px);align-items:start}
+.head{grid-area:head}
+.fig{grid-area:fig;position:relative;min-height:480px;height:100%}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.rows{grid-area:rows}
+.meta{color:var(--mut);font-weight:500}
+.lede{font-size:18px;margin-bottom:18px;max-width:56ch}
+.lede strong{color:var(--red);font-weight:600}
+.bk{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nm val" "bar val" "br br";gap:4px 18px;padding:12px 0;border-top:1px solid var(--rule)}
+.bk .nm{grid-area:nm;font-weight:600}
+.bk .nm span{display:block;font-weight:400;color:var(--mut);font-size:14px}
+.bk .val{grid-area:val;font:800 34px/1 "Baloo 2",sans-serif;text-align:right;white-space:nowrap;align-self:center}
+.bk .bar{grid-area:bar;height:12px;background:var(--soft);border-radius:6px;overflow:hidden}
+.bk .bar i{display:block;height:100%;border-radius:6px}
+.bk .br{grid-area:br;font-size:14px;color:var(--mut)}
+[data-b=habit] .bar i,.live .h,.stk [data-b=habit],.sw[data-b=habit]{background:var(--red)}
+[data-b=strat] .bar i,.live .s,.stk [data-b=strat],.sw[data-b=strat]{background:var(--amb)}
+[data-b=study] .bar i,.live .d,.stk [data-b=study],.sw[data-b=study]{background:var(--grey)}
+.bk[data-b=habit] .val{color:var(--red)}
+.bk.un .bar i,.stk .u{background:repeating-linear-gradient(45deg,var(--grey) 0 2px,transparent 2px 6px)}
+.warn{color:var(--red);font-weight:600;margin-top:10px}
+.jump{display:inline-block;margin-top:14px;color:var(--blue);font-weight:600}
+.two{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:28px;align-items:start}
+.card{background:var(--bg);border:1px solid var(--rule);border-radius:16px;padding:20px}
+.field{margin-bottom:14px}
+label,.lab{display:block;font-weight:600;margin-bottom:6px;font-size:15px}
+.opt{font-weight:400;color:var(--mut)}
+input,select{font:16px Hind,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--rule);border-radius:10px;min-height:44px;padding:0 12px;width:100%}
+input:focus,select:focus{border-color:var(--blue);outline:none}
+.r2{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:10px}
+.chips,.seg{display:flex;flex-wrap:wrap;gap:8px}
+.chips button,.seg button{min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--rule);background:var(--bg);font-weight:600;font-size:15px;cursor:pointer}
+.chips button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--onblue)}
+.rsn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rsn button{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 9px;align-items:start;text-align:left;padding:9px 10px;border-radius:12px;border:1.5px solid var(--rule);background:var(--bg);cursor:pointer;min-height:58px}
+.rsn .k{font-size:13px;font-weight:600;color:var(--mut);border:1px solid var(--rule);border-radius:5px;padding:0 5px;margin-top:2px}
+.rsn b{display:block;font-weight:600;font-size:15px;line-height:1.3}
+.rsn small{display:block;font-size:13px;color:var(--mut);line-height:1.3}
+.rsn button[aria-pressed=true][data-b=habit]{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--bg))}
+.rsn button[aria-pressed=true][data-b=strat]{border-color:var(--amb);background:color-mix(in srgb,var(--amb) 14%,var(--bg))}
+.rsn button[aria-pressed=true][data-b=study]{border-color:var(--greyink);background:color-mix(in srgb,var(--grey) 16%,var(--bg))}
+@media(hover:none){.rsn .k{display:none}.rsn button{grid-template-columns:minmax(0,1fr)}}
+.sug{min-height:22px;margin-top:6px;font-size:14px;color:var(--mut)}
+.sug b{color:var(--ink)}
+.err{color:var(--red);font-weight:600;margin-bottom:8px;min-height:0}
+.err:empty{display:none}
+.add{width:100%}
+.thr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.thr h2{font-size:22px;margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--mut);font-size:13px;padding:9px 8px;border-bottom:1.5px solid var(--rule);background:var(--bg)}
+td{padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:middle}
+.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td select{min-height:38px;width:auto;padding:0 6px}
+.qc small,.lc small{display:block;color:var(--mut);font-size:13px;font-weight:400}
+.lc{font-weight:600}
+.more{display:none;width:100%;margin-top:10px}
+.nt{color:var(--mut);font-size:14px}
+.del{width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:var(--mut);cursor:pointer;font-size:22px;line-height:1}
+.del:hover{color:var(--red);background:var(--soft)}
+.emp{color:var(--mut);padding:18px 8px}
+.tbox{background:var(--bg);border:1px solid var(--rule);border-radius:12px}
+tr.new td{animation:hl 1.6s ease-out}
+@keyframes hl{from{background:color-mix(in srgb,var(--amb) 30%,transparent)}}
+.nb{position:relative;border:1px solid var(--rule);border-radius:14px;padding:30px 28px 26px 84px}
+.nb:before{content:"";position:absolute;left:60px;top:0;bottom:0;border-left:2px solid var(--margin)}
+.nbh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 20px;align-items:flex-start;margin-bottom:8px}
+.nbh .acts{display:flex;flex-wrap:wrap;gap:8px}
+#check{list-style:none;margin:0;padding:0}
+#check li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:14px;padding:14px 0;border-bottom:1px solid var(--rule)}
+#check li:last-child{border-bottom:0}
+.box{width:20px;height:20px;border:2px solid var(--blue);border-radius:4px;margin-top:4px}
+.do{font-weight:600;font-size:18px;line-height:1.35}
+.why{font:700 16px/1.35 Kalam,cursive;color:var(--red);margin-top:4px}
+.coach{margin-top:18px;padding:16px 18px;border-radius:12px;background:var(--soft);white-space:pre-line;font-size:16px}
+.coach .who{font-weight:600;display:block;margin-bottom:6px;white-space:normal}
+.small{font-size:14px;color:var(--mut)}
+.two-eq{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.scroll{overflow-x:auto}
+#grid th[scope=row]{color:var(--ink);font-size:15px}
+#grid td{padding:10px 8px}
+.sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:1px}
+.tr{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:10px 8px;border:0;border-top:1px solid var(--rule);background:transparent;text-align:left;cursor:pointer;border-radius:8px}
+.tr:hover{background:var(--soft)}
+.tr[aria-current=true]{background:color-mix(in srgb,var(--blue) 9%,var(--bg))}
+.tn{font-weight:600;line-height:1.2}
+.tn small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.stk{display:flex;height:20px;border-radius:5px;overflow:hidden;background:var(--soft)}
+.sc{font:800 22px/1 "Baloo 2",sans-serif;white-space:nowrap}
+.sc small{font:500 13px Hind,sans-serif;color:var(--mut)}
+.lg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mut);margin-top:12px}
+.tl2{font-size:17px;margin-bottom:4px}
+.tl2 b{font:800 20px "Baloo 2",sans-serif}
+.rg h3{font:600 16px Hind,sans-serif;margin:18px 0 6px}
+.rg h3 span{color:var(--mut);font-weight:400}
+.ri{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--rule);margin:0;font-weight:400;font-size:15px;cursor:pointer}
+.ri input{width:22px;height:22px;min-height:0;margin:0 auto;accent-color:var(--blue)}
+.ri .pill{font-size:13px;color:var(--mut)}
+.ri .due{font-size:14px;white-space:nowrap;text-align:right}
+.ri .due.late{color:var(--red);font-weight:600}
+.rcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}
+details summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px}
+.foot{border-top:1px solid var(--rule)}
+.fg{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px}
+.fg p{max-width:64ch;margin-bottom:8px}
+.fa{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;justify-content:flex-end}
+dialog{border:0;border-radius:18px;padding:0;width:min(520px,calc(100vw - 32px));background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(10,14,40,.35)}
+dialog::backdrop{background:rgba(10,14,40,.45)}
+.dl{padding:24px}
+.dl .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dl .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.dl .acts .sp{flex:1}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,calc(100% + 40px));visibility:hidden;background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:12px;display:flex;gap:14px;align-items:center;z-index:40;transition:transform .25s,visibility .25s;max-width:calc(100vw - 32px);font-size:15px}
+.toast.on{transform:translate(-50%,0);visibility:visible}
+.toast button{background:transparent;border:1.5px solid currentColor;border-radius:8px;min-height:36px;padding:0 12px;cursor:pointer;font-weight:600}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.glass{fill:var(--glass);stroke:var(--ink);stroke-width:1.6}
+.rim{stroke:var(--ink);stroke-width:3;stroke-linecap:round;fill:none}
+.foot-a{fill:var(--glass);stroke:var(--ink);stroke-width:1.6}
+.foot-b{fill:var(--ink);fill-opacity:.12}
+.shd{fill:var(--ink);fill-opacity:.08}
+.liq{fill:var(--blue)}
+.liqs{fill:#000;fill-opacity:.14}
+.hl{stroke:#fff;stroke-opacity:.55;stroke-width:3;stroke-linecap:round}
+.tk{stroke:var(--mut);stroke-width:1.2}
+.tk.on{stroke:#fff;stroke-opacity:.6}
+.tl{font:500 13px Hind,sans-serif;fill:var(--mut)}
+.an{font:700 18px Kalam,cursive}
+.an2{font:500 13px Hind,sans-serif;fill:var(--mut)}
+.ld{fill:none;stroke-width:1.4}
+.rise{transform-box:fill-box;transform-origin:50% 100%;animation:rise 1s cubic-bezier(.2,.7,.2,1) both}
+.fade{animation:fade .5s .8s both}
+@keyframes rise{from{transform:scaleY(0)}}
+@keyframes fade{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.rise,.fade,tr.new td{animation:none}.toast{transition:none}}
+body.empty .needs{display:none}
+@media(min-width:901px){#add{position:sticky;top:96px}.tbox{max-height:800px;overflow:auto}.tbox th{position:sticky;top:0;z-index:1}}
+@media(max-width:900px){.two,.two-eq,.fg{grid-template-columns:minmax(0,1fr)}.fa{justify-content:flex-start}.rcols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "fig" "rows"}.fig{min-height:400px;height:400px;margin:8px 0 10px}}
+@media(max-width:600px){html{scroll-padding-top:130px}.live{order:3;flex-basis:100%;font-size:14px}.live .xs{display:none}.ctl select{max-width:150px}.nb{padding:22px 16px 18px 40px}.nb:before{left:22px}.dl .g2{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.tr{grid-template-columns:minmax(0,5.5em) minmax(0,1fr) auto}#ent{font-size:14px}#ent thead{display:none}#ent tr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"q l d" "w w w" "n n n";gap:4px 8px;padding:10px 4px;border-bottom:1px solid var(--rule)}#ent td{border:0;padding:0}.qc{grid-area:q}.lc{grid-area:l}.dc{grid-area:d}.wc{grid-area:w}.nt{grid-area:n}.nt:empty{display:none}.wc select{width:100%}.emp{grid-column:1/-1}#ent.clip tbody tr:nth-child(n+7){display:none}.more:not([hidden]){display:block}}
+</style>
+</head>
+<body>
+<header class="strip">
+  <div class="in">
+    <b class="mark">Marks<span>Leak</span></b>
+    <div class="live" id="live" aria-live="polite"></div>
+    <div class="ctl">
+      <label class="sr" for="mockSel">Choose mock</label>
+      <select id="mockSel" class="needs"></select>
+      <button id="newBtn" class="btn wh" type="button">New mock</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero">
+    <div class="head">
+      <p class="meta" id="meta"></p>
+      <h1 id="title">Loading your mocks…</h1>
+      <p class="lede" id="lede"></p>
+    </div>
+    <div class="fig needs"><svg id="cyl" role="img" aria-label="Measuring cylinder of marks"></svg></div>
+    <div class="rows needs"><div id="rows"></div><a class="jump" href="#log">Log or fix questions</a></div>
+  </div>
+</section>
+
+<section class="band soft needs" id="log">
+  <div class="wrap two">
+    <div class="card" id="add">
+      <h2>Log a question</h2>
+      <p class="sub" style="margin-bottom:14px">Go through every wrong and skipped question. Takes about ten seconds each.</p>
+      <div class="field"><span class="lab" id="subjL">Subject</span><div class="chips" id="subj" role="group" aria-labelledby="subjL"></div></div>
+      <div class="r2">
+        <div class="field"><label for="ch">Chapter</label><input id="ch" list="chList" autocomplete="off" placeholder="Kinematics"><datalist id="chList"></datalist></div>
+        <div class="field"><label for="qn">Q no.</label><input id="qn" type="number" inputmode="numeric" min="1" placeholder="12"></div>
+      </div>
+      <div class="field"><span class="lab" id="stL">Result</span><div class="seg" id="stSeg" role="group" aria-labelledby="stL"><button type="button" data-st="w">Wrong</button><button type="button" data-st="s">Skipped</button></div></div>
+      <div class="field"><label for="note">What happened? <span class="opt">optional, Hinglish is fine</span></label><input id="note" autocomplete="off" placeholder="took g as +ve, sign galat"><p class="sug" id="sug" aria-live="polite"></p></div>
+      <div class="field"><span class="lab" id="rsnL">Why did you lose it?</span><div class="rsn" id="rsn" role="group" aria-labelledby="rsnL"></div></div>
+      <p class="err" id="err"></p>
+      <button class="btn pri add" id="addBtn" type="button">Add question</button>
+    </div>
+    <div>
+      <div class="thr"><h2 id="entHead"></h2><button id="editMock" class="btn gh" type="button">Edit mock</button></div>
+      <div class="tbox scroll">
+        <table id="ent" class="clip">
+          <thead><tr><th>Question</th><th>Why</th><th>Note</th><th class="n">Lost</th><th><span class="sr">Remove</span></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <button class="btn gh more" id="more" type="button" hidden></button>
+    </div>
+  </div>
+</section>
+
+<section class="band needs" id="plan">
+  <div class="wrap nb">
+    <div class="nbh">
+      <div><h2>Your checklist for the next mock</h2><p class="small" id="planFor"></p></div>
+      <div class="acts"><button class="btn gh" id="copyBtn" type="button">Copy checklist</button><button class="btn pri" id="coachBtn" type="button" hidden>Ask Claude for a 7-day plan</button></div>
+    </div>
+    <ul id="check"></ul>
+    <div class="coach" id="coach" hidden></div>
+  </div>
+</section>
+
+<section class="band soft needs">
+  <div class="wrap two-eq">
+    <div>
+      <h2>Where it leaks</h2>
+      <p class="sub" id="gridLede"></p>
+      <div class="scroll tbox"><table id="grid"></table></div>
+    </div>
+    <div>
+      <h2>Across mocks</h2>
+      <div class="sub" id="trendLede"></div>
+      <div id="trend"></div>
+      <div class="lg"><span><i class="sw" data-b="habit"></i>Habit</span><span><i class="sw" data-b="strat"></i>Strategy</span><span><i class="sw" data-b="study"></i>Study</span><span>Tap a mock to open it</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band needs" id="redo">
+  <div class="wrap">
+    <h2>Redo list</h2>
+    <p class="sub">Getting the solution once doesn't fix a mistake. Redo each lost question without looking: habit slips after 2 days, strategy misses after 4, study gaps after 7 (once you've studied the chapter).</p>
+    <div id="redoList" class="rg"></div>
+  </div>
+</section>
+
+<footer class="band foot">
+  <div class="wrap fg">
+    <div>
+      <p><b>How the counting works.</b> A wrong answer costs 5 marks: the 4 you could have scored plus the 1 taken away. A skipped one costs 4. JEE Main and NEET both mark +4 / −1, so once every wrong and skipped question is logged, the leaks add up exactly to the marks you lost.</p>
+      <p class="small" id="sampleNote">The three mocks loaded here are sample data for a made-up JEE Main student. Your own entries stay in this browser only.</p>
+    </div>
+    <div class="fa"><button class="btn gh" id="sampleBtn" type="button">Load sample data</button><button class="btn gh dz" id="clearBtn" type="button">Clear everything</button></div>
+  </div>
+</footer>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlgT">
+  <div class="dl">
+    <h2 id="dlgT">New mock</h2>
+    <p class="sub" style="margin-bottom:16px">Copy these from your result page.</p>
+    <div class="g2">
+      <div class="field"><label for="mExam">Exam</label><select id="mExam"><option value="jee">JEE Main (300)</option><option value="neet">NEET (720)</option></select></div>
+      <div class="field"><label for="mDate">Date</label><input id="mDate" type="date"></div>
+    </div>
+    <div class="field"><label for="mName">Name</label><input id="mName" autocomplete="off" placeholder="Mock 4"></div>
+    <div class="g2">
+      <div class="field"><label for="mScore">Your score</label><input id="mScore" type="number" inputmode="numeric" placeholder="150"></div>
+      <div class="field"><label for="mMax">Out of</label><input id="mMax" type="number" inputmode="numeric"></div>
+    </div>
+    <div class="field"><label for="mGuess">How many did you guess? <span class="opt">optional</span></label><input id="mGuess" type="number" inputmode="numeric" min="0" placeholder="Right and wrong guesses together"></div>
+    <p class="err" id="mErr"></p>
+    <div class="acts"><button type="button" id="mDel" class="btn gh dz" hidden>Delete mock</button><span class="sp"></span><button type="button" id="mCancel" class="btn gh">Cancel</button><button type="button" id="mSave" class="btn pri">Save</button></div>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const pl=(n,w,p)=>`${n} ${n===1?w:(p||w+'s')}`;
+const list=xs=>xs.length<2?(xs[0]||''):xs.length===2?`${xs[0]} and ${xs[1]}`:`${xs.slice(0,-1).join(', ')} and ${xs[xs.length-1]}`;
+const signed=n=>n>0?`+${n}`:n<0?`−${-n}`:'0';
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const parse=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>iso(new Date());
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const fmt=s=>parse(s).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+const dayDiff=(a,b)=>Math.round((parse(a)-parse(b))/864e5);
+
+const EXAMS={jee:{name:'JEE Main',max:300,subj:[['P','Physics'],['C','Chemistry'],['M','Maths']]},neet:{name:'NEET',max:720,subj:[['P','Physics'],['C','Chemistry'],['B','Biology']]}};
+const CH={
+P:'Units & Measurements|Kinematics|Laws of Motion|Work Energy Power|Rotational Motion|Gravitation|Properties of Matter|Thermodynamics|Kinetic Theory|Oscillations & Waves|Electrostatics|Current Electricity|Magnetism|EMI & AC|Ray Optics|Wave Optics|Modern Physics|Semiconductors'.split('|'),
+C:'Mole Concept|Atomic Structure|Periodic Table|Chemical Bonding|Thermodynamics (Chem)|Chemical Equilibrium|Ionic Equilibrium|Redox|Electrochemistry|Chemical Kinetics|Solutions|p-Block Elements|d & f Block|Coordination Compounds|GOC|Hydrocarbons|Haloalkanes|Alcohols & Phenols|Aldehydes & Ketones|Amines|Biomolecules|Organic: Named Reactions'.split('|'),
+M:'Sets & Relations|Complex Numbers|Quadratic Equations|Sequences & Series|Binomial Theorem|Permutations & Combinations|Matrices & Determinants|Limits|Continuity & Differentiability|Application of Derivatives|Indefinite Integration|Definite Integration|Area Under Curves|Differential Equations|Straight Lines|Circles|Conic Sections|Vectors|3D Geometry|Probability|Statistics|Trigonometry|Inverse Trigonometry'.split('|'),
+B:'Cell Biology|Biomolecules|Plant Kingdom|Animal Kingdom|Morphology of Plants|Plant Physiology|Human Physiology|Reproduction|Genetics|Molecular Basis of Inheritance|Evolution|Human Health & Disease|Biotechnology|Ecology'.split('|')};
+const R={
+calc:{label:'Calculation slip',short:'Calc',hint:'sign, units, hisaab galat',b:'habit'},
+misread:{label:'Misread',short:'Misread',hint:'missed a NOT, solved the wrong ask',b:'habit'},
+time:{label:'Time crunch',short:'Time',hint:"didn't reach it, or rushed it",b:'strat'},
+guess:{label:'Bad guess',short:'Guess',hint:'a tukka that missed',b:'strat'},
+recall:{label:'Formula blank',short:'Formula',hint:'knew it once, yaad nahi aaya',b:'study'},
+concept:{label:'Concept gap',short:'Concept',hint:"didn't know how to start",b:'study'}};
+const RK=Object.keys(R);
+const B={habit:{label:'Habit leaks',fix:'Questions you could already solve. Fix with exam habits, this week.',col:'var(--red)',ink:'var(--red)'},
+strat:{label:'Strategy leaks',fix:'Lost to the clock or to guessing. Fix with a better paper plan.',col:'var(--amb)',ink:'var(--ambink)'},
+study:{label:'Study leaks',fix:'Formula or concept missing. Fix by studying the chapter.',col:'var(--grey)',ink:'var(--greyink)'}};
+const BK=['habit','strat','study'];
+const REDO={habit:2,strat:4,study:7};
+
+/* Auto-tagger: keyword weights, English + Hinglish. A tie means "not sure", so the student picks. */
+const RULES=[
+['guess',3,/\b(tukk?a+|tukke|guess\w*|random\w*|hunch|lucky|50 ?- ?50|blind)\b/],
+['time',3,/\b(ran out|no time|time (khatam|nahi|nhi|over|up)|(didn'?t|did not|couldn'?t|could not) reach|last \d+ ?min\w*|rush\w*|jaldi|hurr\w*)\b/],
+['time',1,/\btime\b/],
+['misread',3,/\b(misread|mis-read|galat padh\w*|read (it )?wrong|(didn'?t|did not) read|overlooked|dhyan nahi|(question|ques|q) (\w+ ){0,2}(nahi|nhi) padh\w*|(question|ques|q) (\w+ ){0,2}padh\w* (nahi|nhi))\b/],
+['misread',3,/\b(missed|ignored|overlooked|(didn'?t|did not) see)\b.{0,20}\b(not|except|incorrect|false)\b/],
+['misread',2,/\b(asked|incorrect statement|except|at ?least|exactly|in terms of)\b/],
+['calc',3,/(\b(sign|minus|plus|negative|calculation|calc|arithmetic|hisaa?b|multipl\w*|divid\w*|decimal|convert\w*|conversion|units?|cm|mm|ml|ma|kelvin|celsius|squared?|root|powers?|copied|bubbl\w*|silly|log)\b|[+-]ve\b)/],
+['recall',3,/\b(formula\w*|identit\w*|yaad|recall\w*|memor\w*|exception|reagent|named reaction)\b/],
+['recall',1,/\b(forgot\w*|forget\w*|bhool\w*|bhul\w*)/],
+['concept',3,/\b(no idea|no clue|concept\w*|samajh\w*|understand\w*|(never|not) studied|padh\w* hi (nahi|nhi)|approach|method|clear (nahi|nhi)|weak|how to (start|solve)|(didn'?t|did not) know|pata (nahi|nhi))\b/]];
+function tag(note){
+  const t=' '+String(note||'').toLowerCase()+' ';
+  if(!t.trim())return null;
+  const sc={};
+  for(const [r,w,re] of RULES)if(re.test(t))sc[r]=(sc[r]||0)+w;
+  const a=Object.entries(sc).sort((x,y)=>y[1]-x[1]);
+  if(!a.length||(a[1]&&a[1][1]===a[0][1]))return null;
+  return a[0][0];
+}
+function sub(e){
+  const t=String(e.note||'').toLowerCase();
+  if(e.r==='calc'){
+    if(/(\b(sign|minus|plus|negative|direction|ulta)\b|[+-]ve\b)/.test(t))return 'sign';
+    if(/\b(units?|convert\w*|conversion|cm|mm|ml|ma|kelvin|celsius|kohm|si)\b/.test(t))return 'unit';
+    return 'arith';
+  }
+  if(e.r==='misread')return /\b(not|except|incorrect|false)\b/.test(t)?'neg':/\b(asked|at ?least|exactly|in terms of|find|found|solved for)\b/.test(t)?'ask':'read';
+  return null;
+}
+const SUBL={sign:'a sign slip',unit:'a unit slip',arith:'an arithmetic slip',neg:'a missed NOT/EXCEPT',ask:'solving for the wrong thing',read:''};
+
+/* Sample: a made-up JEE Main student, three mocks, dated relative to today. */
+const POOL={
+calc:[['P','Kinematics','sign of acceleration galat'],['P','Work Energy Power','minus sign missed in work done'],['C','Mole Concept','calculation mistake in moles'],['P','Current Electricity','kOhm to Ohm convert nahi kiya'],['M','Application of Derivatives','arithmetic slip in last step'],['C','Chemical Kinetics','log calculation galat'],['M','Definite Integration','sign error while substituting'],['P','Laws of Motion','tension direction ulta liya']],
+misread:[['C','Chemical Bonding','missed NOT in the question'],['C','p-Block Elements','marked correct statement, asked incorrect'],['M','Probability','asked at least one, solved exactly one'],['P','Ray Optics','asked image distance, found object distance'],['M','Statistics','asked variance, found SD'],['C','Hydrocarbons','missed EXCEPT in options']],
+time:[['M','3D Geometry',"didn't reach"],['M','Vectors','ran out of time'],['M','Probability','time khatam'],['M','Statistics','no time left'],['M','Circles',"didn't reach, last 10 min"],['P','Semiconductors','rushed at the end']],
+guess:[['P','Modern Physics','tukka'],['C','Biomolecules','guessed'],['M','Complex Numbers','pure tukka'],['C','d & f Block','random guess'],['P','Semiconductors','guessed between two']],
+recall:[['P','Rotational Motion','MOI formula yaad nahi'],['C','Organic: Named Reactions','forgot the reagent'],['P','Thermodynamics','formula bhool gaya'],['M','Inverse Trigonometry',"couldn't recall identity"],['C','Periodic Table','exception yaad nahi']],
+concept:[['P','Electrostatics','no idea'],['P','EMI & AC','concept clear nahi'],['C','Chemical Equilibrium',"didn't understand"],['C','Electrochemistry','concept weak'],['M','Conic Sections','approach nahi pata'],['M','Limits','no clue'],['P','Wave Optics','never studied'],['M','Differential Equations','chapter padha hi nahi'],['C','GOC','concept unclear']]};
+function gen(spec,seed){
+  const used=new Set(),out=[];let k=seed;
+  for(const [r,st,n] of spec)for(let i=0;i<n;i++){
+    const p=POOL[r][(i+seed)%POOL[r].length],base={P:0,C:25,M:50}[p[0]];
+    let q=r==='time'?25:((k*7)%25)+1;k++;
+    while(used.has(base+q))q=r==='time'?q-1:(q%25)+1;
+    used.add(base+q);out.push([p[0],p[1],base+q,st,r,p[2]]);
+  }
+  return out;
+}
+function sample(){
+  const t=today();
+  const mk=(id,name,ago,score,guesses,rows,done)=>({id,name,exam:'jee',date:addDays(t,-ago),score,max:300,pos:4,neg:1,guesses,entries:rows.map((x,i)=>({id:id+'-'+i,s:x[0],ch:x[1],q:x[2],st:x[3],r:x[4],note:x[5],done:done(x,i)}))});
+  const m1=gen([['calc','w',7],['misread','w',5],['time','s',5],['time','w',1],['guess','w',4],['recall','w',3],['recall','s',2],['concept','w',6],['concept','s',6]],1);
+  const m2=gen([['calc','w',6],['misread','w',4],['time','s',4],['time','w',1],['guess','w',4],['recall','w',3],['recall','s',2],['concept','w',7],['concept','s',5]],3);
+  const m3=[
+['P','Kinematics',7,'w','calc','took g as +ve while ball going up, sign galat'],['P','Laws of Motion',11,'w','calc','friction direction ulta liya, minus sign'],['P','Current Electricity',19,'w','calc','forgot to convert mA to A'],['C','Mole Concept',33,'w','calc','multiplied instead of dividing by molar mass'],['M','Definite Integration',58,'w','calc','limits ka sign flip karna bhool gaya'],
+['C','p-Block Elements',38,'w','misread','question asked INCORRECT statement, marked the correct one'],['C','Coordination Compounds',41,'w','misread','missed the word NOT in the question'],['M','Probability',67,'w','misread',"asked for 'at least one', I solved for 'exactly one'"],
+['M','3D Geometry',71,'s','time',"didn't reach, last 10 min"],['M','Matrices & Determinants',72,'s','time','ran out of time'],['M','Vectors',74,'s','time','time khatam'],['M','Sequences & Series',75,'s','time','no time left'],['P','Rotational Motion',14,'w','time','rushed it, physics was my last section'],
+['P','Modern Physics',22,'w','guess','tukka, eliminated nothing'],['C','Biomolecules',49,'w','guess','guessed between B and D'],['M','Complex Numbers',53,'w','guess','pure tukka'],
+['P','Rotational Motion',15,'w','recall','MOI of hollow cone yaad nahi tha'],['C','Organic: Named Reactions',44,'w','recall','forgot Reimer-Tiemann product'],['C','Periodic Table',36,'w','recall','exception in ionisation enthalpy trend bhool gaya'],['P','Thermodynamics',24,'s','recall','formula for adiabatic work yaad nahi'],['M','Inverse Trigonometry',55,'s','recall',"couldn't recall the identity"],
+['P','Electrostatics',17,'w','concept','no idea how to approach'],['P','EMI & AC',20,'w','concept','EMI concept clear nahi'],['P','Electrostatics',18,'s','concept','capacitor with dielectric, samajh nahi aaya'],['P','Wave Optics',23,'s','concept','never studied YDSE properly'],['C','Chemical Equilibrium',31,'w','concept',"didn't understand Kp vs Kc"],['C','Electrochemistry',35,'w','concept','concept weak'],['C','GOC',42,'s','concept','no clue'],['M','Conic Sections',61,'w','concept','approach nahi pata tha'],['M','Conic Sections',62,'w','concept',"parabola focal chord, didn't know the property"],['M','Limits',57,'w','concept',"didn't get the method"],['M','Differential Equations',64,'s','concept','chapter padha hi nahi'],['M','Binomial Theorem',66,'s','concept','no idea'],['C','Thermodynamics (Chem)',32,'s','concept','concept unclear']];
+  let c2=0;
+  const mocks=[mk('s1','Mock 1',32,118,5,m1,()=>true),mk('s2','Mock 2',18,131,7,m2,x=>!(x[4]==='concept'&&x[3]==='w'&&c2++<3)),mk('s3','Mock 3',4,142,5,m3,()=>false)];
+  return {mocks,cur:'s3'};
+}
+
+const KEY='marksleak.v1';
+let S={mocks:[],cur:null},F={s:null,st:'w',r:null,manual:false},showAll=false,anim=true,sampleFn=null,editing=null,newRow=null;
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.mocks))return s}catch(e){}return null}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const sorted=()=>[...S.mocks].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+const cur=()=>S.mocks.find(m=>m.id===S.cur)||sorted()[S.mocks.length-1];
+const cost=(m,e)=>e.st==='w'?m.pos+m.neg:m.pos;
+const sn=(ex,k)=>(ex.subj.find(s=>s[0]===k)||[k,k])[1];
+
+function analyse(m){
+  const ex=EXAMS[m.exam],lost=Math.max(0,m.max-m.score),by={},bb={habit:0,strat:0,study:0},grid={};
+  RK.forEach(r=>by[r]=0);
+  ex.subj.forEach(([k])=>{grid[k]={};RK.forEach(r=>grid[k][r]=0)});
+  for(const e of m.entries){const c=cost(m,e);by[e.r]+=c;bb[R[e.r].b]+=c;if(grid[e.s])grid[e.s][e.r]+=c}
+  const logged=bb.habit+bb.strat+bb.study;
+  return {ex,lost,by,bb,grid,logged,unl:Math.max(0,lost-logged),over:logged>lost};
+}
+
+function plan(m,a){
+  const E=m.entries,o=[],sum=xs=>xs.reduce((t,e)=>t+cost(m,e),0);
+  const ch=xs=>{const c={};xs.forEach(e=>{const k=e.ch||'unmarked chapters';c[k]=(c[k]||0)+cost(m,e)});return Object.entries(c).sort((x,y)=>y[1]-x[1]).map(x=>x[0])};
+  const of=r=>E.filter(e=>e.r===r);
+  const calc=of('calc'),mis=of('misread'),tm=of('time'),gu=of('guess'),rc=of('recall'),cn=of('concept');
+  const sign=calc.filter(e=>sub(e)==='sign'),unit=calc.filter(e=>sub(e)==='unit'),rest=calc.filter(e=>sub(e)==='arith');
+  if(sign.length)o.push({b:'habit',do:'Before the first equation, mark which direction is positive.',why:`${pl(sign.length,'sign slip')} in ${list(ch(sign))}: ${sum(sign)} marks.`});
+  if(unit.length)o.push({b:'habit',do:'Convert every value to SI units in the first line of rough work.',why:`${pl(unit.length,'unit slip')} in ${list(ch(unit))}: ${sum(unit)} marks.`});
+  if(rest.length)o.push({b:'habit',do:'Redo the last calculation step before you mark the answer.',why:`${pl(rest.length,'arithmetic slip')} in ${list(ch(rest))}: ${sum(rest)} marks.`});
+  const neg=mis.filter(e=>sub(e)==='neg'),ask=mis.filter(e=>sub(e)!=='neg');
+  if(neg.length)o.push({b:'habit',do:'Circle NOT, EXCEPT and INCORRECT the moment you read them.',why:`${pl(neg.length,'question')} where you answered the opposite of what was asked: ${sum(neg)} marks.`});
+  if(ask.length)o.push({b:'habit',do:'Before marking, read the last line again. What exactly is being asked?',why:`${pl(ask.length,'time')} you solved for something else (${list(ch(ask))}): ${sum(ask)} marks.`});
+  if(tm.length){
+    const by={};tm.forEach(e=>by[e.s]=(by[e.s]||0)+1);
+    const [k,n]=Object.entries(by).sort((x,y)=>y[1]-x[1])[0];
+    if(tm.length>=2&&n/tm.length>=.6)o.push({b:'strat',do:`Start the next mock with ${sn(a.ex,k)}, or give the section before it a hard cut-off.`,why:`${n} of ${tm.length} time leaks were in ${sn(a.ex,k)}. That's where your paper runs out.`});
+    else o.push({b:'strat',do:'Play two rounds: skip anything taking more than 3 minutes, come back at the end.',why:`${pl(tm.length,'question')} lost to time: ${sum(tm)} marks.`});
+  }
+  const gw=gu.filter(e=>e.st==='w').length,be=(m.pos+m.neg)/m.neg;
+  if(Number.isInteger(m.guesses)&&m.guesses>=Math.max(gw,1)){
+    const r=m.guesses-gw,net=r*m.pos-gw*m.neg,why=`${r} of ${m.guesses} guesses landed, ${signed(net)} marks vs skipping. Break-even is 1 in ${be}.`;
+    o.push(r/m.guesses>=1/be?{b:'strat',do:'Keep guessing MCQs once you can cut an option. Never guess a numerical answer.',why}:{b:'strat',do:'Stop blind tukkas. Guess only after you have cut at least one option.',why});
+  }else if(gw)o.push({b:'strat',do:'Count how many questions you guess in the next mock.',why:`${pl(gw,'wrong guess','wrong guesses')} cost ${sum(gu)} marks. Without a count there's no way to tell if guessing pays.`});
+  if(rc.length)o.push({b:'study',do:`Formula sheet pass the night before: ${list(ch(rc).slice(0,3))}.`,why:`${pl(rc.length,'formula blank')}: ${sum(rc)} marks.`});
+  if(cn.length){const cc=ch(cn).slice(0,3);o.push({b:'study',do:`Study before the next mock: ${list(cc)}.`,why:`Concept gaps cost ${sum(cn)} marks${cc.length>1?'. These chapters cost the most':` in ${cc[0]}`}.`})}
+  return o;
+}
+
+function render(){
+  document.body.classList.toggle('empty',!S.mocks.length);
+  if(!S.mocks.length){
+    $('#live').innerHTML='';$('#meta').textContent='';
+    $('#title').textContent='Add your first mock to see where your marks went.';
+    $('#lede').textContent='Tap New mock, enter your score, then log each wrong or skipped question with one reason.';
+    save();return;
+  }
+  const m=cur();S.cur=m.id;const a=analyse(m);
+  strip(m,a);hero(m,a);form(m);entries(m);grid(m,a);check(m,a);trend();redo();draw();save();
+}
+
+function strip(m,a){
+  $('#mockSel').innerHTML=sorted().reverse().map(x=>`<option value="${esc(x.id)}"${x.id===m.id?' selected':''}>${esc(x.name)}</option>`).join('');
+  $('#live').innerHTML=`<span><b>${a.lost}</b>leaked</span><span><i class="h"></i><b>${a.bb.habit}</b>habit</span><span class="xs"><i class="s"></i><b>${a.bb.strat}</b>strategy</span><span class="xs"><i class="d"></i><b>${a.bb.study}</b>study</span>${a.unl?`<span class="xs"><b>${a.unl}</b>not logged</span>`:''}`;
+}
+
+function hero(m,a){
+  const ex=a.ex,sc=m.score,mx=m.max;
+  $('#meta').textContent=`${m.name} · ${ex.name} · ${fmt(m.date)} · ${sc}/${mx}`;
+  if(!m.entries.length){
+    $('#title').textContent=`Log your wrong and skipped questions to see where ${a.lost} marks went.`;
+    $('#lede').textContent='Start anywhere. The cylinder and the checklist fill in as you go.';
+  }else if(a.bb.habit>0){
+    $('#title').textContent=`You leaked ${a.lost} marks. ${a.bb.habit} were from questions you could already solve.`;
+    $('#lede').innerHTML=`Fix the habit leaks alone and this paper is a <strong>${Math.min(mx,sc+a.bb.habit)}</strong>.${a.bb.strat?` Add the strategy leaks and it's ${Math.min(mx,sc+a.bb.habit+a.bb.strat)}.`:''}`;
+  }else{
+    $('#title').textContent=`You leaked ${a.lost} marks, and almost none of them were silly.`;
+    $('#lede').textContent='Most of what you lost needs study, not habits. The checklist names the chapters.';
+  }
+  $('#rows').innerHTML=BK.map(k=>{
+    const v=a.bb[k],p=a.lost?Math.min(100,v/a.lost*100):0;
+    const br=RK.filter(r=>R[r].b===k).map(r=>`${R[r].label} ${a.by[r]}`).join(' · ');
+    return `<div class="bk" data-b="${k}"><div class="nm">${B[k].label}<span>${B[k].fix}</span></div><div class="val">${v}</div><div class="bar"><i style="width:${p.toFixed(1)}%"></i></div><div class="br">${br}</div></div>`;
+  }).join('')+(a.unl?`<div class="bk un"><div class="nm">Not logged yet<span>Wrong or skipped questions you haven't entered.</span></div><div class="val">${a.unl}</div><div class="bar"><i style="width:${(a.unl/a.lost*100).toFixed(1)}%"></i></div></div>`:'')
+  +(a.over?`<p class="warn">You've logged ${a.logged} lost marks, but a score of ${sc}/${mx} only loses ${a.lost}. Check the score, or remove a duplicate.</p>`:'');
+}
+
+function form(m){
+  const ex=EXAMS[m.exam];
+  if(!ex.subj.some(s=>s[0]===F.s))F.s=ex.subj[0][0];
+  $('#subj').innerHTML=ex.subj.map(([k,n])=>`<button type="button" data-s="${k}" aria-pressed="${k===F.s}">${n}</button>`).join('');
+  $('#chList').innerHTML=(CH[F.s]||[]).map(c=>`<option value="${esc(c)}"></option>`).join('');
+  document.querySelectorAll('#stSeg button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.st===F.st);b.textContent=b.dataset.st==='w'?`Wrong (−${m.pos+m.neg})`:`Skipped (−${m.pos})`});
+  $('#rsn').innerHTML=RK.map((r,i)=>`<button type="button" data-r="${r}" data-b="${R[r].b}" aria-pressed="${F.r===r}"><span class="k">${i+1}</span><span><b>${R[r].label}</b><small>${R[r].hint}</small></span></button>`).join('');
+}
+function paintR(){document.querySelectorAll('#rsn button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===F.r))}
+
+function entries(m){
+  const ex=EXAMS[m.exam];
+  $('#entHead').textContent=m.entries.length?`${pl(m.entries.length,'question')} logged in ${m.name}`:`Nothing logged in ${m.name} yet`;
+  const rows=[...m.entries].sort((x,y)=>(x.q??999)-(y.q??999)).map(e=>`<tr data-id="${esc(e.id)}"${e.id===newRow?' class="new"':''}><td class="qc"><b>Q${esc(e.q??'?')}</b> ${esc(e.ch||'Unmarked chapter')}<small>${esc(sn(ex,e.s))}</small></td><td class="wc"><select class="rs" aria-label="Reason for Q${esc(e.q??'')}">${RK.map(r=>`<option value="${r}"${r===e.r?' selected':''}>${R[r].label}</option>`).join('')}</select></td><td class="nt">${esc(e.note||'')}</td><td class="n lc">−${cost(m,e)}<small>${e.st==='w'?'Wrong':'Skipped'}</small></td><td class="dc"><button class="del" type="button" aria-label="Remove question ${esc(e.q??'')}">×</button></td></tr>`).join('');
+  $('#ent tbody').innerHTML=rows||'<tr><td colspan="5" class="emp">Your logged questions show up here.</td></tr>';
+  $('#ent').classList.toggle('clip',!showAll);
+  const mb=$('#more');mb.hidden=m.entries.length<=6;mb.textContent=showAll?'Show fewer':`Show all ${m.entries.length}`;
+  newRow=null;
+}
+
+function grid(m,a){
+  const ex=a.ex;let mx=0;
+  ex.subj.forEach(([k])=>RK.forEach(r=>mx=Math.max(mx,a.grid[k][r])));
+  const head=`<thead><tr><th>Subject</th>${RK.map(r=>`<th class="n"><i class="sw" data-b="${R[r].b}"></i>${R[r].short}</th>`).join('')}<th class="n">Total</th></tr></thead>`;
+  const tots=ex.subj.map(([k,n])=>({k,n,t:RK.reduce((s,r)=>s+a.grid[k][r],0)}));
+  const body=tots.map(({k,n,t})=>`<tr><th scope="row">${n}</th>${RK.map(r=>{const v=a.grid[k][r],p=mx?Math.round(v/mx*44):0;return `<td class="n" style="background:color-mix(in srgb,${B[R[r].b].col} ${p}%,transparent)">${v||''}</td>`}).join('')}<td class="n"><b>${t}</b></td></tr>`).join('');
+  $('#grid').innerHTML=head+'<tbody>'+body+'</tbody>';
+  const w=[...tots].sort((x,y)=>y.t-x.t)[0],top=RK.reduce((b,r)=>a.grid[w.k][r]>a.grid[w.k][b]?r:b,RK[0]);
+  $('#gridLede').textContent=a.logged?`${w.n} leaks the most: ${w.t} marks, ${a.grid[w.k][top]} of them to ${R[top].label.toLowerCase()}s. Darker cells lost more.`:'Fills in as you log questions.';
+}
+
+function check(m,a){
+  const items=plan(m,a);
+  $('#check').innerHTML=items.length?items.map(i=>`<li><span class="box" aria-hidden="true"></span><div><p class="do">${esc(i.do)}</p><p class="why">${esc(i.why)}</p></div></li>`).join(''):'<li><span></span><p class="emp">Log a few questions and your checklist shows up here.</p></li>';
+  $('#planFor').textContent=`Built from ${m.name}. Every line comes from questions you logged; the red note says which.`;
+  $('#copyBtn').disabled=!items.length;
+}
+
+function trend(){
+  const ms=sorted(),an=ms.map(analyse),mxl=Math.max(1,...an.map(a=>a.lost));
+  $('#trend').innerHTML=ms.map((x,i)=>{const a=an[i];return `<button class="tr" type="button" data-id="${esc(x.id)}" aria-current="${x.id===S.cur}"><span class="tn">${esc(x.name)}<small>${fmt(x.date)}</small></span><span class="stk" aria-label="${a.bb.habit} habit, ${a.bb.strat} strategy, ${a.bb.study} study">${BK.map(k=>`<i data-b="${k}" style="width:${(a.bb[k]/mxl*100).toFixed(1)}%"></i>`).join('')}${a.unl?`<i class="u" style="width:${(a.unl/mxl*100).toFixed(1)}%"></i>`:''}</span><span class="sc">${x.score}<small>/${x.max}</small></span></button>`}).join('');
+  $('#trendLede').innerHTML=ms.length>1?`<p class="tl2">Habit leaks <b>${an.map(a=>a.bb.habit).join(' → ')}</b></p><p>Score ${ms.map(x=>x.score).join(' → ')}. Bars show marks leaked per mock, on one scale.</p>`:'<p>Log your next mock to see the trend.</p>';
+}
+
+function redo(){
+  const t=today(),items=[];let done=0;
+  for(const m of S.mocks)for(const e of m.entries){if(e.done){done++;continue}const due=addDays(m.date,REDO[R[e.r].b]);items.push({m,e,due,d:dayDiff(due,t)})}
+  items.sort((x,y)=>x.d-y.d||(x.e.q??0)-(y.e.q??0));
+  const row=i=>{const d=i.d<0?`${pl(-i.d,'day')} late`:i.d===0?'today':`in ${pl(i.d,'day')}`;return `<label class="ri"><input type="checkbox" data-m="${esc(i.m.id)}" data-e="${esc(i.e.id)}"><span>Q${esc(i.e.q??'?')} · ${esc(i.e.ch||'Unmarked chapter')}<br><span class="pill">${R[i.e.r].label} · ${esc(i.m.name)}</span></span><span class="due${i.d<0?' late':''}">${d}</span></label>`};
+  const late=items.filter(i=>i.d<0),now=items.filter(i=>i.d===0),later=items.filter(i=>i.d>0);
+  const grp=(h,xs)=>xs.length?`<div><h3>${h} <span>(${xs.length})</span></h3>${xs.map(row).join('')}</div>`:'';
+  $('#redoList').innerHTML=(late.length||now.length?`<div class="rcols">${grp('Overdue',late)}${grp('Due today',now)}</div>`:'<p class="small">Nothing due right now.</p>')
+    +(later.length?`<details><summary>Coming up (${later.length})</summary><div class="rcols"><div>${later.slice(0,Math.ceil(later.length/2)).map(row).join('')}</div><div>${later.slice(Math.ceil(later.length/2)).map(row).join('')}</div></div></details>`:'')
+    +(done?`<p class="small" style="margin-top:12px">${pl(done,'question')} redone so far.</p>`:'');
+}
+
+function nice(x){const p=10**Math.floor(Math.log10(x)),f=x/p;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p}
+function draw(){
+  const s=$('#cyl');if(!S.mocks.length){s.innerHTML='';return}
+  const W=s.clientWidth,H=s.clientHeight;if(W<60||H<120)return;
+  const m=cur(),a=analyse(m),nar=W<440;
+  const top=34,bot=H-46,cw=Math.round(Math.min(nar?84:118,W*.3)),cx=nar?44:58,ix=cx+4,iw=cw-8;
+  const y=v=>bot-(Math.max(0,Math.min(m.max,v))/m.max)*(bot-top);
+  const sc=Math.max(0,Math.min(m.max,m.score)),ly=y(sc),step=nice(m.max/6),minor=step/5;
+  let g='<defs>'+BK.concat('un').map(k=>{const c=k==='un'?'var(--grey)':B[k].col;return `<pattern id="hp-${k}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" style="fill:${c};fill-opacity:${k==='un'?.05:.15}"/><rect width="${k==='un'?2:3.4}" height="8" style="fill:${c};fill-opacity:${k==='un'?.45:.9}"/></pattern>`}).join('')
+    +`<clipPath id="tube"><path d="M${ix} ${top-4}V${bot+2}Q${ix} ${bot+8} ${ix+8} ${bot+8}H${ix+iw-8}Q${ix+iw} ${bot+8} ${ix+iw} ${bot+2}V${top-4}Z"/></clipPath></defs>`;
+  const fx=cx-18,fw=cw+36,fy=bot+12;
+  g+=`<ellipse cx="${cx+cw/2}" cy="${fy+17}" rx="${fw/2+14}" ry="6" class="shd"/><rect x="${fx}" y="${fy}" width="${fw}" height="14" rx="5" class="foot-a"/><rect x="${fx+1}" y="${fy+8}" width="${fw-2}" height="5" rx="2" class="foot-b"/>`;
+  g+=`<path d="M${cx} ${top-10}V${bot+2}Q${cx} ${bot+12} ${cx+10} ${bot+12}H${cx+cw-10}Q${cx+cw} ${bot+12} ${cx+cw} ${bot+2}V${top-10}" class="glass"/>`;
+  let inner=`<g class="${anim?'rise':''}"><path d="M${ix} ${ly-3}Q${ix+iw/2} ${ly+5} ${ix+iw} ${ly-3}V${bot+10}H${ix}Z" class="liq"/><rect x="${ix+iw*.74}" y="${ly}" width="${iw*.26}" height="${bot+10-ly}" class="liqs"/></g>`;
+  const bands=[];let v0=sc;
+  for(const k of BK.concat('un')){const v=k==='un'?a.unl:a.bb[k];if(!v)continue;const y0=y(v0),y1=y(v0+v);bands.push({k,v,y0,y1,to:Math.min(m.max,v0+v)});inner+=`<rect x="${ix}" y="${y1}" width="${iw}" height="${Math.max(0,y0-y1)}" fill="url(#hp-${k})" class="${anim?'fade':''}"/>`;v0+=v}
+  g+=`<g clip-path="url(#tube)">${inner}</g>`;
+  g+=`<path d="M${cx-6} ${top-10}H${cx+cw+6}" class="rim"/><path d="M${cx-6} ${top-10}q-7 -1 -10 -7" class="rim"/><line x1="${ix+7}" y1="${top+6}" x2="${ix+7}" y2="${bot-6}" class="hl"/>`;
+  for(let i=0;i*minor<=m.max+1e-9;i++){const v=i*minor,yy=y(v),maj=i%5===0;g+=`<line x1="${cx}" x2="${cx+(maj?20:10)}" y1="${yy}" y2="${yy}" class="${v<=sc?'tk on':'tk'}"/>`;if(maj&&(!nar||(i/5)%2===0))g+=`<text x="${cx-9}" y="${yy+4}" class="tl" text-anchor="end">${v}</text>`}
+  const L=[{y:ly,c:'var(--blue)',t1:`${m.score} scored`,t2:`out of ${m.max}`}].concat(bands.map(b=>({y:(b.y0+b.y1)/2,c:b.k==='un'?'var(--greyink)':B[b.k].ink,t1:b.k==='un'?`${b.v} not logged`:`+${b.v} ${nar?{habit:'habit',strat:'strategy',study:'study'}[b.k]:{habit:'habit leaks',strat:'strategy leaks',study:'study gaps'}[b.k]}`,t2:b.k==='un'?'log them below':`${b.k==='habit'?'fix these → ':'→ '}${b.to}/${m.max}`})));
+  L.sort((p,q)=>q.y-p.y);
+  const gap=42,minY=top+6;
+  L.forEach((l,i)=>{l.ly=Math.min(l.y,bot-4);if(i&&l.ly>L[i-1].ly-gap)l.ly=L[i-1].ly-gap});
+  if(L.length&&L[L.length-1].ly<minY){for(let i=L.length-1;i>=0;i--){if(i===L.length-1)L[i].ly=minY;else if(L[i].ly<L[i+1].ly+gap)L[i].ly=L[i+1].ly+gap}}
+  const lx=cx+cw+26;
+  for(const l of L){g+=`<path d="M${cx+cw+3} ${l.y}h8L${lx-6} ${l.ly}" class="ld" style="stroke:${l.c}"/><text x="${lx}" y="${l.ly+3}" class="an" style="fill:${l.c};font-size:${nar?16:18}px">${l.t1}</text><text x="${lx}" y="${l.ly+21}" class="an2">${l.t2}</text>`}
+  s.innerHTML=g;
+  s.setAttribute('aria-label',`Measuring cylinder: ${m.score} of ${m.max} scored. Leaked: ${a.bb.habit} habit, ${a.bb.strat} strategy, ${a.bb.study} study${a.unl?`, ${a.unl} not logged`:''}.`);
+  anim=false;
+}
+
+let tt;
+function toast(msg,undo){
+  const el=$('#toast');el.innerHTML=`<span>${esc(msg)}</span>${undo?'<button type="button" id="undo">Undo</button>':''}`;
+  el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),undo?6000:2600);
+  if(undo)$('#undo').onclick=()=>{undo();el.classList.remove('on')};
+}
+
+function addQ(){
+  const m=cur();if(!m)return;
+  if(!F.r){$('#err').textContent='Pick why you lost it.';return}
+  const q=parseInt($('#qn').value,10);
+  const e={id:uid(),s:F.s,ch:$('#ch').value.trim(),q:Number.isFinite(q)?q:null,st:F.st,r:F.r,note:$('#note').value.trim().slice(0,160),done:false};
+  m.entries.push(e);newRow=e.id;
+  $('#err').textContent='';$('#note').value='';$('#sug').textContent='';F.r=null;F.manual=false;
+  $('#qn').value=Number.isFinite(q)?q+1:'';
+  render();toast(`Added Q${e.q??''}: −${cost(m,e)}, ${R[e.r].label.toLowerCase()}.`);
+  $('#qn').focus();$('#qn').select?.();
+}
+
+function openMock(m){
+  editing=m||null;const last=sorted()[S.mocks.length-1];
+  $('#dlgT').textContent=m?`Edit ${m.name}`:'New mock';
+  $('#mExam').value=m?m.exam:(last?last.exam:'jee');
+  $('#mDate').value=m?m.date:today();
+  $('#mName').value=m?m.name:`Mock ${S.mocks.length+1}`;
+  $('#mScore').value=m?m.score:'';
+  $('#mMax').value=m?m.max:EXAMS[$('#mExam').value].max;
+  $('#mGuess').value=m&&Number.isInteger(m.guesses)?m.guesses:'';
+  $('#mErr').textContent='';$('#mDel').hidden=!m;$('#mDel').textContent='Delete mock';$('#mDel').dataset.arm='';
+  const d=$('#dlg');try{d.showModal()}catch(err){d.setAttribute('open','')}
+  setTimeout(()=>$(m?'#mScore':'#mScore').focus(),30);
+}
+function closeMock(){const d=$('#dlg');try{d.close()}catch(err){d.removeAttribute('open')}}
+function saveMock(){
+  const exam=$('#mExam').value,score=Number($('#mScore').value),max=Number($('#mMax').value),gv=$('#mGuess').value.trim(),guesses=gv===''?null:Number(gv);
+  const err=t=>{$('#mErr').textContent=t};
+  if($('#mScore').value.trim()===''||!Number.isFinite(score))return err('Enter your score.');
+  if(!(max>0))return err('Enter the maximum marks.');
+  if(score>max)return err(`A score can't be more than ${max}.`);
+  if(score<-max/4)return err('That score is lower than the paper allows.');
+  if(guesses!==null&&!(Number.isInteger(guesses)&&guesses>=0))return err('Guesses should be a whole number.');
+  if(editing&&editing.exam!==exam&&editing.entries.length)return err("This mock already has questions logged, so the exam can't change.");
+  const v={exam,name:$('#mName').value.trim()||`Mock ${S.mocks.length+1}`,date:$('#mDate').value||today(),score,max,guesses};
+  if(editing)Object.assign(editing,v);else{const m={id:uid(),pos:4,neg:1,entries:[],...v};S.mocks.push(m);S.cur=m.id}
+  anim=true;closeMock();render();
+  if(!editing)setTimeout(()=>{$('#log').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});$('#qn').focus({preventScroll:true})},60);
+}
+
+async function coach(){
+  if(!sampleFn)return;
+  const m=cur(),a=analyse(m),out=$('#coach'),btn=$('#coachBtn');
+  const subj=a.ex.subj.map(([k,n])=>`${n} ${RK.reduce((s,r)=>s+a.grid[k][r],0)}`).join(', ');
+  const notes=m.entries.slice(0,45).map(e=>`${sn(a.ex,e.s)} / ${e.ch||'?'} / ${R[e.r].label}${e.note?' / '+e.note:''}`).join('\n');
+  const prompt=`You mentor ${a.ex.name} aspirants. A student logged why they lost marks in one mock test.
+Score ${m.score}/${m.max}. Marks lost: ${a.lost}.
+Lost by reason: ${RK.map(r=>`${R[r].label} ${a.by[r]}`).join(', ')}.
+Lost by subject: ${subj}.
+Each lost question (subject / chapter / reason / student's note):
+${notes}
+The app already gave this checklist: ${plan(m,a).map(i=>i.do).join(' | ')}
+Write a 7-day plan for before the next mock as exactly 4 lines. Start each line with "- ". Each line is under 25 words, names a specific chapter, day or habit from this data, and adds something the checklist does not already say. Plain, direct English; a little Hinglish is fine. No intro and no sign-off.`;
+  out.hidden=false;out.innerHTML='<span class="who">Claude’s 7-day plan</span><span id="ct">Thinking…</span>';btn.disabled=true;
+  try{
+    const res=await sampleFn(prompt,{modelTier:'quick',onText:({text})=>{const c=$('#ct');if(c)c.textContent=text}});
+    $('#ct').textContent=res.text;
+  }catch(e){
+    if(e&&e.code==='not_granted'){btn.hidden=true;out.hidden=true}
+    else $('#ct').textContent="Claude couldn't answer just now. The checklist above works without it.";
+  }finally{btn.disabled=false}
+}
+
+function arm(btn,label,fn){
+  if(btn.dataset.arm){btn.dataset.arm='';btn.textContent=label;fn();return}
+  btn.dataset.arm='1';const old=btn.textContent;btn.textContent='Tap again to confirm';
+  setTimeout(()=>{if(btn.dataset.arm){btn.dataset.arm='';btn.textContent=old}},4000);
+}
+
+function bind(){
+  $('#mockSel').addEventListener('change',e=>{S.cur=e.target.value;anim=true;render()});
+  $('#newBtn').addEventListener('click',()=>openMock());
+  $('#editMock').addEventListener('click',()=>openMock(cur()));
+  $('#mSave').addEventListener('click',saveMock);
+  $('#mCancel').addEventListener('click',closeMock);
+  $('#dlg').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();saveMock()}});
+  $('#mExam').addEventListener('change',e=>{$('#mMax').value=EXAMS[e.target.value].max});
+  $('#mDel').addEventListener('click',e=>arm(e.currentTarget,'Delete mock',()=>{S.mocks=S.mocks.filter(x=>x!==editing);S.cur=null;anim=true;closeMock();render();toast('Mock deleted.')}));
+  $('#subj').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;F.s=b.dataset.s;$('#ch').value='';form(cur())});
+  $('#stSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;F.st=b.dataset.st;form(cur())});
+  $('#rsn').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;F.r=b.dataset.r;F.manual=true;$('#err').textContent='';paintR()});
+  $('#note').addEventListener('input',()=>{
+    const v=$('#note').value,r=tag(v),el=$('#sug');
+    if(r){const st=sub({r,note:v});el.innerHTML=`Sounds like <b>${R[r].label}</b>${st&&SUBL[st]?` (${SUBL[st]})`:''}${F.manual?'.':'. Picked it below; tap another if that’s wrong.'}`;if(!F.manual){F.r=r;paintR()}}
+    else{el.textContent=v.trim().length>3?"Can't tell from that. Pick a reason below.":'';if(!F.manual){F.r=null;paintR()}}
+  });
+  ['#ch','#qn','#note'].forEach(s=>$(s).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addQ()}}));
+  $('#addBtn').addEventListener('click',addQ);
+  $('#more').addEventListener('click',()=>{showAll=!showAll;entries(cur())});
+  document.addEventListener('keydown',e=>{
+    if(e.ctrlKey||e.metaKey||$('#dlg').open)return;
+    const n=/^Digit([1-6])$/.exec(e.code);if(!n)return;
+    const inField=/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName);
+    if(inField&&!e.altKey)return;
+    if(!e.target.closest||(!e.target.closest('#log')&&e.target!==document.body))return;
+    e.preventDefault();F.r=RK[n[1]-1];F.manual=true;$('#err').textContent='';paintR();
+  });
+  $('#ent tbody').addEventListener('change',e=>{if(!e.target.classList.contains('rs'))return;const m=cur(),x=m.entries.find(z=>z.id===e.target.closest('tr').dataset.id);if(x){x.r=e.target.value;render()}});
+  $('#ent tbody').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;const m=cur(),i=m.entries.findIndex(z=>z.id===b.closest('tr').dataset.id);if(i<0)return;const [x]=m.entries.splice(i,1);render();toast(`Removed Q${x.q??''}.`,()=>{m.entries.splice(i,0,x);render()})});
+  $('#trend').addEventListener('click',e=>{const b=e.target.closest('.tr');if(!b)return;S.cur=b.dataset.id;anim=true;render();window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
+  $('#redoList').addEventListener('change',e=>{const c=e.target;if(c.type!=='checkbox')return;const m=S.mocks.find(z=>z.id===c.dataset.m),x=m&&m.entries.find(z=>z.id===c.dataset.e);if(!x)return;x.done=true;render();toast(`Q${x.q??''} redone.`,()=>{x.done=false;render()})});
+  $('#copyBtn').addEventListener('click',async()=>{const m=cur(),txt=`MarksLeak checklist (${m.name}, ${m.score}/${m.max})\n`+plan(m,analyse(m)).map(i=>`[ ] ${i.do}\n    ${i.why}`).join('\n');try{await navigator.clipboard.writeText(txt);toast('Checklist copied.')}catch(err){toast("Couldn't copy here. Select the text and copy it yourself.")}});
+  $('#coachBtn').addEventListener('click',coach);
+  $('#sampleBtn').addEventListener('click',e=>arm(e.currentTarget,'Load sample data',()=>{S=sample();anim=true;render();window.scrollTo({top:0});toast('Sample data loaded.')}));
+  $('#clearBtn').addEventListener('click',e=>arm(e.currentTarget,'Clear everything',()=>{S={mocks:[],cur:null};render();window.scrollTo({top:0});openMock()}));
+  const ro=new ResizeObserver(()=>draw());ro.observe($('#cyl'));
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>draw());
+}
+
+function start(d){
+  S=(d&&Array.isArray(d.mocks)&&d)||load()||sample();
+  bind();anim=true;render();
+  (async()=>{try{if(window.claude&&window.claude.use){sampleFn=await window.claude.use('sample');if(sampleFn)$('#coachBtn').hidden=false}}catch(e){}})();
+}
+window.claude?.hot?.snapshot?.(()=>S);
+const HOT=window.claude?.hot;
+if(HOT&&HOT.ready)HOT.ready(start);else start(HOT&&HOT.data);
+}
+</script>
+</body>
+</html>
